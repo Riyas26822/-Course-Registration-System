@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<title>Admin Dashboard - Course Registration</title>
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+
+<link rel="stylesheet" th:href="@{/style.css}" />
+
+<style>
+body {
+  display: flex;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 220px;
+  background: #333;
+  color: white;
+  height: 100vh;
+  padding: 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  transition: transform 0.3s ease-in-out;
+  z-index: 1000;
+}
+
+.sidebar h2 {
+  margin-bottom: 30px;
+}
+
+.sidebar a {
+  color: white;
+  display: block;
+  margin: 15px 0;
+  text-decoration: none;
+}
+
+.sidebar a.logout {
+  color: #ff4d4d;
+  font-weight: bold;
+  margin-top: 40px;
+}
+
+.sidebar.hidden {
+  transform: translateX(-100%);
+}
+
+.content {
+  flex: 1;
+  padding: 30px;
+  background: #f5f5f5;
+  margin-left: 220px;
+  width: 100%;
+  transition: margin-left 0.3s ease-in-out;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  background: #eee;
+}
+
+input, button {
+  margin: 8px 0;
+  padding: 8px;
+  width: 100%;
+}
+
+.action-btn {
+  padding: 5px 10px;
+  margin: 2px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.edit-btn {
+  background: #ffc107;
+  color: #000;
+}
+
+.delete-btn {
+  background: #dc3545;
+  color: #fff;
+}
+
+.menu-btn {
+  display: none;
+  position: fixed;
+  top: 15px;
+  left: 15px;   
+  background: #333;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 1101;
+  border-radius: 4px;
+}
+
+.close-btn {
+  display: none;
+  font-size: 22px;
+  color: white;
+  cursor: pointer;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.active {
+    transform: translateX(0);
+  }
+  .content {
+    margin-left: 0;
+    padding: 20px;
+  }
+  .menu-btn {
+    display: block;
+  }
+  .close-btn {
+    display: block;
+  }
+}
+
+</style>
+
+<script>
+  window.history.forward();
+  function noBack() {
+    window.history.forward();
+  }
+
+  function toggleSidebar() {
+    document.querySelector(".sidebar").classList.toggle("active");
+  }
+</script>
+</head>
+
+<body onload="noBack();" onpageshow="if (event.persisted) noBack();" onunload="">
+
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+  <div class="sidebar">
+    <span class="close-btn" onclick="toggleSidebar()">✖</span>
+    <h2>Admin Panel</h2>
+    <a href="#" onclick="showSection('courses'); toggleSidebar()">Available Courses</a>
+    <a href="#" onclick="showSection('add'); toggleSidebar()">Add Course</a>
+    <a href="#" onclick="showSection('students'); toggleSidebar()">Enrolled Students</a>
+    <a href="/change-password" onclick="toggleSidebar()">Change Password</a>
+    <a th:href="@{/logout}" class="logout">🚪 Logout</a>
+  </div>
+
+  <div class="content">
+
+    <div id="courses" class="section active">
+      <h2>Available Courses</h2>
+      <table id="courseTable">
+        <tr>
+          <th>Course ID</th>
+          <th>Course Name</th>
+          <th>Trainer</th>
+          <th>Duration (weeks)</th>
+          <th>Action</th>
+        </tr>
+      </table>
+    </div>
+
+    <div id="add" class="section">
+      <h2>Add New Course</h2>
+      <form id="addCourseForm">
+        <input type="text" id="courseName" placeholder="Course Name" required />
+        <input type="text" id="trainer" placeholder="Trainer Name" required />
+        <input type="number" id="duration" placeholder="Duration in Weeks" required />
+        <button type="submit">Add Course</button>
+      </form>
+      <p id="successMsg" style="color: green;"></p>
+    </div>
+
+    <!-- Enrolled Students -->
+    <div id="students" class="section">
+      <h2>Enrolled Students</h2>
+      <table id="studentTable">
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>Action</th>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Session check
+    window.onload = function () {
+      fetch("/check-session")
+        .then(res => {
+          if (res.status === 401) {
+            window.location.href = "/admin";
+          }
+        });
+      fetchCourses();
+      fetchEnrolledStudents();
+    };
+
+    // Fetch Available Courses
+    function fetchCourses() {
+      fetch('/courses')
+        .then(res => res.json())
+        .then(data => {
+          const table = document.getElementById('courseTable');
+          table.innerHTML = `<tr>
+            <th>Course ID</th>
+            <th>Course Name</th>
+            <th>Trainer</th>
+            <th>Duration (weeks)</th>
+            <th>Action</th>
+          </tr>`;
+          data.forEach(course => {
+            const row = `<tr>
+              <td>${course.courseId}</td>
+              <td>${course.courseName}</td>
+              <td>${course.trainer}</td>
+              <td>${course.durationInWeeks}</td>
+              <td>
+                <button class="action-btn edit-btn" onclick="editCourse(${course.courseId})">Edit</button>
+                <button class="action-btn delete-btn" onclick="deleteCourse(${course.courseId})">Delete</button>
+              </td>
+            </tr>`;
+            table.innerHTML += row;
+          });
+        });
+    }
+
+    function editCourse(id) {
+      const newName = prompt("Enter new course name:");
+      const newTrainer = prompt("Enter new trainer name:");
+      const newDuration = prompt("Enter new duration in weeks:");
+      if (newName && newTrainer && newDuration) {
+        fetch(`/courses/update/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            courseName: newName,
+            trainer: newTrainer,
+            durationInWeeks: parseInt(newDuration)
+          })
+        })
+          .then(res => res.text())
+          .then(alert)
+          .then(fetchCourses);
+      }
+    }
+
+    function deleteCourse(id) {
+      if (confirm("Are you sure you want to delete this course?")) {
+        fetch(`/courses/delete/${id}`, { method: 'DELETE' })
+          .then(res => res.text())
+          .then(alert)
+          .then(fetchCourses);
+      }
+    }
+
+    // Fetch Enrolled Students
+    function fetchEnrolledStudents() {
+      fetch('/courses/enrolled')
+        .then(res => res.json())
+        .then(data => {
+          const table = document.getElementById('studentTable');
+          table.innerHTML = `<tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Action</th>
+          </tr>`;
+          data.forEach(reg => {
+            const row = `<tr>
+              <td>${reg.name}</td>
+              <td>${reg.emailId}</td>
+              <td>${reg.courseName}</td>
+              <td>
+                <button class="action-btn delete-btn" onclick="deleteEnrolled(${reg.id})">Delete</button>
+              </td>
+            </tr>`;
+            table.innerHTML += row;
+          });
+        });
+    }
+
+    function deleteEnrolled(id) {
+      if (confirm("Are you sure you want to delete this enrolled student?")) {
+        fetch(`/courses/enrolled/${id}`, { method: 'DELETE' })
+          .then(res => res.text())
+          .then(alert)
+          .then(fetchEnrolledStudents);
+      }
+    }
+
+    document.getElementById('addCourseForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const courseName = document.getElementById('courseName').value;
+      const trainer = document.getElementById('trainer').value;
+      const durationInWeeks = parseInt(document.getElementById('duration').value);
+
+      fetch('/courses/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseName, trainer, durationInWeeks })
+      })
+        .then(res => res.text())
+        .then(msg => {
+          document.getElementById('successMsg').textContent = msg;
+          document.getElementById('addCourseForm').reset();
+          fetchCourses();
+        });
+    });
+  </script>
+
+</body>
+</html>

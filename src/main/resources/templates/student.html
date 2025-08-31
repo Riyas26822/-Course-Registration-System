@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login</title>
+<style>
+body {
+	font-family: Arial, sans-serif;
+	background: #f0f4f8;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+}
+
+.form-container {
+	background: white;
+	padding: 2rem;
+	border-radius: 10px;
+	box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+	width: 350px;
+	text-align: center;
+}
+
+h2 {
+	margin-bottom: 1rem;
+	color: #123456;
+}
+
+input {
+  width: 100%;
+  padding: 0.8rem;
+  margin: 0.5rem 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  padding: 0.8rem;
+  background: #23395d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+
+button:hover {
+	background: #1b2e4a;
+}
+
+a {
+	display: block;
+	margin-top: 1rem;
+	font-size: 0.9rem;
+	color: #23395d;
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+</style>
+</head>
+<body>
+	<div class="form-container">
+		<h2>Student Login</h2>
+
+		<form th:action="@{/student-login}" method="post">
+			<input type="text" name="name" placeholder="Enter your name" required>
+			<input type="email" name="email" placeholder="Enter your email" required>
+			<button type="submit">Login</button>
+		</form>
+
+		<p th:if="${param.error}" style="color: red">Invalid login. Please try again.</p>
+		<a th:href="@{/}">← Back to Home</a>
+	</div>
+</body>
+</html>
