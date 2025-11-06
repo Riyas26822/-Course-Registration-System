@@ -11,348 +11,259 @@
 <link rel="stylesheet" th:href="@{/style.css}" />
 
 <style>
-body {
-  display: flex;
-  margin: 0;
-  font-family: Arial, sans-serif;
+/* --- same styles --- */
+body { display:flex; margin:0; font-family:Arial,sans-serif; }
+.sidebar{width:220px;background:#333;color:white;height:100vh;padding:20px;position:fixed;top:0;left:0;transition:transform 0.3s ease-in-out;z-index:1000;}
+.sidebar h2{margin-bottom:30px;}
+.sidebar a{color:white;display:block;margin:15px 0;text-decoration:none;}
+.sidebar a.logout{color:#ff4d4d;font-weight:bold;margin-top:40px;}
+.sidebar.hidden{transform:translateX(-100%);}
+.content{flex:1;padding:30px;background:#f5f5f5;margin-left:220px;width:100%;transition:margin-left 0.3s ease-in-out;}
+.section{display:none;}
+.section.active{display:block;}
+input,button,textarea{margin:8px 0;padding:8px;width:100%;}
+.action-btn{padding:5px 10px;margin:2px;border:none;cursor:pointer;border-radius:4px;}
+.edit-btn{background:#ffc107;color:#000;}
+.delete-btn{background:#dc3545;color:#fff;}
+.menu-btn{display:none;position:fixed;top:15px;left:15px;background:#333;color:white;border:none;padding:10px 15px;font-size:20px;cursor:pointer;z-index:1101;border-radius:4px;}
+.close-btn{display:none;font-size:22px;color:white;cursor:pointer;position:absolute;top:15px;right:15px;}
+.success-message{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#d4edda;color:#155724;padding:12px 20px;border:1px solid #c3e6cb;border-radius:6px;box-shadow:0 2px 6px rgba(0, 0, 0, 0.2);z-index:2000;display:none;}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:20px;margin-top:20px;}
+.course-card{background:#fff;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1);overflow:hidden;transition:transform 0.2s;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;}
+.course-card:hover{transform:scale(1.03);}
+.course-card img{width:100%;height:160px;object-fit:cover;background:#f0f0f0;}
+.course-card .info{padding:15px;}
+.course-card h3{margin:0;font-size:18px;}
+.course-card p{font-size:14px;color:#555;margin:6px 0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;}
+.course-card .actions{display:flex;justify-content:space-between;padding:10px 15px;}
+#students-header{display:flex;justify-content:space-between;align-items:center;margin-top:20px;}
+#studentSearch{padding:6px 10px;width:250px;border:1px solid #ccc;border-radius:6px;}
+#studentTable{width:100%;border-collapse:collapse;margin-top:12px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+#studentTable th{background:#007bff;color:#fff;padding:12px 15px;text-align:left;font-size:15px;}
+#studentTable td{padding:12px 15px;border-bottom:1px solid #eee;font-size:14px;color:#333;}
+#studentTable tr:nth-child(even){background:#f9f9f9;}
+#studentTable tr:hover{background:#eef5ff;transition:0.2s;}
+#studentTable .delete-btn{background:#dc3545;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;transition:0.3s;}
+#studentTable .delete-btn:hover{background:#b52d3a;transform:scale(1.05);}
+@media(max-width:768px){
+.sidebar{transform:translateX(-100%);}
+.sidebar.active{transform:translateX(0);}
+.content{margin-left:0;padding:20px;}
+.menu-btn{display:block;}
+.close-btn{display:block;}
 }
 
-.sidebar {
-  width: 220px;
-  background: #333;
-  color: white;
-  height: 100vh;
-  padding: 20px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  transition: transform 0.3s ease-in-out;
-  z-index: 1000;
-}
-
-.sidebar h2 {
-  margin-bottom: 30px;
-}
-
-.sidebar a {
-  color: white;
-  display: block;
-  margin: 15px 0;
-  text-decoration: none;
-}
-
-.sidebar a.logout {
-  color: #ff4d4d;
-  font-weight: bold;
-  margin-top: 40px;
-}
-
-.sidebar.hidden {
-  transform: translateX(-100%);
-}
-
-.content {
-  flex: 1;
-  padding: 30px;
-  background: #f5f5f5;
-  margin-left: 220px;
-  width: 100%;
-  transition: margin-left 0.3s ease-in-out;
-}
-
-.section {
+/* --- Modal Styles --- */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 9999;
   display: none;
 }
-
-.section.active {
-  display: block;
-}
-
-table {
+.modal {
+  background: #fff;
+  padding: 20px 25px;
+  border-radius: 10px;
+  max-width: 350px;
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
 }
-
-th, td {
-  border: 1px solid #ccc;
-  padding: 10px;
-  text-align: left;
+.modal h3 { margin-top: 0; }
+.modal-actions {
+  display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;
 }
-
-th {
-  background: #eee;
+.modal-btn {
+  border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer;
 }
-
-input, button {
-  margin: 8px 0;
-  padding: 8px;
-  width: 100%;
+.modal-btn.cancel { background: #ccc; }
+.modal-btn.delete { background: #e74c3c; color: #fff; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9);}
+  to { opacity: 1; transform: scale(1);}
 }
-
-.action-btn {
-  padding: 5px 10px;
-  margin: 2px;
-  border: none;
-  cursor: pointer;
-  border-radius: 4px;
-}
-
-.edit-btn {
-  background: #ffc107;
-  color: #000;
-}
-
-.delete-btn {
-  background: #dc3545;
-  color: #fff;
-}
-
-.menu-btn {
-  display: none;
-  position: fixed;
-  top: 15px;
-  left: 15px;   
-  background: #333;
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  font-size: 20px;
-  cursor: pointer;
-  z-index: 1101;
-  border-radius: 4px;
-}
-
-.close-btn {
-  display: none;
-  font-size: 22px;
-  color: white;
-  cursor: pointer;
-  position: absolute;
-  top: 15px;
-  right: 15px;
-}
-
-
-@media (max-width: 768px) {
-  .sidebar {
-    transform: translateX(-100%);
-  }
-  .sidebar.active {
-    transform: translateX(0);
-  }
-  .content {
-    margin-left: 0;
-    padding: 20px;
-  }
-  .menu-btn {
-    display: block;
-  }
-  .close-btn {
-    display: block;
-  }
-}
-
 </style>
 
 <script>
   window.history.forward();
-  function noBack() {
-    window.history.forward();
-  }
-
-  function toggleSidebar() {
-    document.querySelector(".sidebar").classList.toggle("active");
-  }
+  function noBack(){ window.history.forward(); }
+  function toggleSidebar(){ document.querySelector(".sidebar").classList.toggle("active"); }
 </script>
 </head>
 
 <body onload="noBack();" onpageshow="if (event.persisted) noBack();" onunload="">
+<button class="menu-btn" onclick="toggleSidebar()">☰</button>
 
-  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<div class="sidebar">
+  <span class="close-btn" onclick="toggleSidebar()">✖</span>
+  <h2>Admin Panel</h2>
+  <a href="#" onclick="showSection('courses'); toggleSidebar()">Available Courses</a>
+  <a href="/add-course" onclick="toggleSidebar()">Add Course</a>
+  <a href="#" onclick="showSection('students'); toggleSidebar()">Enrolled Students</a>
+  <a href="/change-password" onclick="toggleSidebar()">Change Password</a>
+  <a th:href="@{/logout}" class="logout">🚪 Logout</a>
+</div>
 
-  <div class="sidebar">
-    <span class="close-btn" onclick="toggleSidebar()">✖</span>
-    <h2>Admin Panel</h2>
-    <a href="#" onclick="showSection('courses'); toggleSidebar()">Available Courses</a>
-    <a href="#" onclick="showSection('add'); toggleSidebar()">Add Course</a>
-    <a href="#" onclick="showSection('students'); toggleSidebar()">Enrolled Students</a>
-    <a href="/change-password" onclick="toggleSidebar()">Change Password</a>
-    <a th:href="@{/logout}" class="logout">🚪 Logout</a>
+<div id="successMessage" class="success-message"></div>
+
+<div class="content">
+  <!-- Available Courses -->
+  <div id="courses" class="section active">
+    <h2>Available Courses</h2>
+    <div id="courseCards" class="course-grid"></div>
   </div>
 
-  <div class="content">
-
-    <div id="courses" class="section active">
-      <h2>Available Courses</h2>
-      <table id="courseTable">
-        <tr>
-          <th>Course ID</th>
-          <th>Course Name</th>
-          <th>Trainer</th>
-          <th>Duration (weeks)</th>
-          <th>Action</th>
-        </tr>
-      </table>
-    </div>
-
-    <div id="add" class="section">
-      <h2>Add New Course</h2>
-      <form id="addCourseForm">
-        <input type="text" id="courseName" placeholder="Course Name" required />
-        <input type="text" id="trainer" placeholder="Trainer Name" required />
-        <input type="number" id="duration" placeholder="Duration in Weeks" required />
-        <button type="submit">Add Course</button>
-      </form>
-      <p id="successMsg" style="color: green;"></p>
-    </div>
-
-    <!-- Enrolled Students -->
-    <div id="students" class="section">
+  <!-- Enrolled Students -->
+  <div id="students" class="section">
+    <div id="students-header">
       <h2>Enrolled Students</h2>
-      <table id="studentTable">
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Course</th>
-          <th>Action</th>
-        </tr>
-      </table>
+      <input type="text" id="studentSearch" placeholder="Search by Name, Email, Phone or Course">
+    </div>
+    <table id="studentTable">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Course</th>
+        <th>Action</th>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- 🔴 Delete Confirmation Modal -->
+<div id="deleteModal" class="modal-overlay">
+  <div class="modal">
+    <h3>Confirm Delete</h3>
+    <p id="deleteMessage">Are you sure you want to delete this item?</p>
+    <div class="modal-actions">
+      <button id="cancelDelete" class="modal-btn cancel">Cancel</button>
+      <button id="confirmDelete" class="modal-btn delete">Delete</button>
     </div>
   </div>
+</div>
 
-  <script>
-    function showSection(id) {
-      document.querySelectorAll('.section').forEach(section => {
-        section.classList.remove('active');
-      });
-      document.getElementById(id).classList.add('active');
-    }
+<script>
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
 
-    // Session check
-    window.onload = function () {
-      fetch("/check-session")
-        .then(res => {
-          if (res.status === 401) {
-            window.location.href = "/admin";
-          }
-        });
-      fetchCourses();
-      fetchEnrolledStudents();
-    };
+window.onload=function(){
+  fetch("/check-session").then(r=>{ if(r.status===401) location.href="/admin"; });
+  fetchCourses();
+  fetchEnrolledStudents();
+}
 
-    // Fetch Available Courses
-    function fetchCourses() {
-      fetch('/courses')
-        .then(res => res.json())
-        .then(data => {
-          const table = document.getElementById('courseTable');
-          table.innerHTML = `<tr>
-            <th>Course ID</th>
-            <th>Course Name</th>
-            <th>Trainer</th>
-            <th>Duration (weeks)</th>
-            <th>Action</th>
-          </tr>`;
-          data.forEach(course => {
-            const row = `<tr>
-              <td>${course.courseId}</td>
-              <td>${course.courseName}</td>
-              <td>${course.trainer}</td>
-              <td>${course.durationInWeeks}</td>
-              <td>
-                <button class="action-btn edit-btn" onclick="editCourse(${course.courseId})">Edit</button>
-                <button class="action-btn delete-btn" onclick="deleteCourse(${course.courseId})">Delete</button>
-              </td>
-            </tr>`;
-            table.innerHTML += row;
-          });
-        });
-    }
-
-    function editCourse(id) {
-      const newName = prompt("Enter new course name:");
-      const newTrainer = prompt("Enter new trainer name:");
-      const newDuration = prompt("Enter new duration in weeks:");
-      if (newName && newTrainer && newDuration) {
-        fetch(`/courses/update/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            courseName: newName,
-            trainer: newTrainer,
-            durationInWeeks: parseInt(newDuration)
-          })
-        })
-          .then(res => res.text())
-          .then(alert)
-          .then(fetchCourses);
-      }
-    }
-
-    function deleteCourse(id) {
-      if (confirm("Are you sure you want to delete this course?")) {
-        fetch(`/courses/delete/${id}`, { method: 'DELETE' })
-          .then(res => res.text())
-          .then(alert)
-          .then(fetchCourses);
-      }
-    }
-
-    // Fetch Enrolled Students
-    function fetchEnrolledStudents() {
-      fetch('/courses/enrolled')
-        .then(res => res.json())
-        .then(data => {
-          const table = document.getElementById('studentTable');
-          table.innerHTML = `<tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Course</th>
-            <th>Action</th>
-          </tr>`;
-          data.forEach(reg => {
-            const row = `<tr>
-              <td>${reg.name}</td>
-              <td>${reg.emailId}</td>
-              <td>${reg.courseName}</td>
-              <td>
-                <button class="action-btn delete-btn" onclick="deleteEnrolled(${reg.id})">Delete</button>
-              </td>
-            </tr>`;
-            table.innerHTML += row;
-          });
-        });
-    }
-
-    function deleteEnrolled(id) {
-      if (confirm("Are you sure you want to delete this enrolled student?")) {
-        fetch(`/courses/enrolled/${id}`, { method: 'DELETE' })
-          .then(res => res.text())
-          .then(alert)
-          .then(fetchEnrolledStudents);
-      }
-    }
-
-    document.getElementById('addCourseForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const courseName = document.getElementById('courseName').value;
-      const trainer = document.getElementById('trainer').value;
-      const durationInWeeks = parseInt(document.getElementById('duration').value);
-
-      fetch('/courses/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseName, trainer, durationInWeeks })
-      })
-        .then(res => res.text())
-        .then(msg => {
-          document.getElementById('successMsg').textContent = msg;
-          document.getElementById('addCourseForm').reset();
-          fetchCourses();
-        });
+function fetchCourses(){
+  fetch('/courses').then(r=>r.json()).then(data=>{
+    const c=document.getElementById('courseCards');
+    c.innerHTML="";
+    data.forEach(course=>{
+      const card=document.createElement('div');
+      card.className="course-card";
+      card.innerHTML=`
+        <img src="${course.imageUrl && course.imageUrl.trim()!=='' ? course.imageUrl : '/uploads/default-placeholder.png'}"
+             onerror="this.onerror=null;this.src='https://via.placeholder.com/250x160';" />
+        <div class="info">
+          <h3>${course.courseName}</h3>
+          <p>${course.description||"No description"}</p>
+          <p><strong>Mentor:</strong> ${course.trainer}</p>
+          <p><strong>Duration:</strong> ${course.durationInWeeks} weeks</p>
+          <p><strong>Price:</strong> ₹${course.price||'N/A'}</p>
+        </div>
+        <div class="actions">
+          <button class="action-btn edit-btn" onclick="editCourse(${course.courseId})">Edit</button>
+          <button class="action-btn delete-btn" onclick="deleteCourse(${course.courseId})">Delete</button>
+        </div>
+      `;
+      c.appendChild(card);
     });
-  </script>
+  });
+}
 
+function editCourse(id){ location.href=`/edit-course?id=${id}`; }
+
+// --- Custom Delete Modal ---
+let deleteTarget = null;
+
+function openDeleteModal(actionFn, message){
+  deleteTarget = actionFn;
+  document.getElementById("deleteMessage").textContent = message;
+  document.getElementById("deleteModal").style.display = "flex";
+}
+
+document.getElementById("cancelDelete").onclick = () => {
+  document.getElementById("deleteModal").style.display = "none";
+  deleteTarget = null;
+};
+
+document.getElementById("confirmDelete").onclick = () => {
+  if(deleteTarget){ deleteTarget(); }
+  document.getElementById("deleteModal").style.display = "none";
+  deleteTarget = null;
+};
+
+function deleteCourse(id){
+  openDeleteModal(() => {
+    fetch(`/courses/delete/${id}`,{method:'DELETE'}).then(r=>r.text()).then(msg=>{
+      showSuccess("Course deleted successfully!");
+      fetchCourses();
+    });
+  },"Are you sure you want to delete this course?");
+}
+
+let enrolledData=[];
+function fetchEnrolledStudents(){
+  fetch('/admin/courses/enrolled').then(r=>r.json()).then(data=>{
+    enrolledData=data; renderStudentTable(data);
+  });
+}
+
+function renderStudentTable(data){
+  const t=document.getElementById('studentTable');
+  t.innerHTML=`<tr><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>Action</th></tr>`;
+  data.forEach(reg=>{
+    const phoneValue = (reg.phone && reg.phone.trim() !== '') ? reg.phone : 'N/A';
+    t.innerHTML+=`
+      <tr>
+        <td>${reg.name}</td>
+        <td>${reg.email}</td>
+        <td>${phoneValue}</td>
+        <td>${reg.courseName}</td>
+        <td><button class="action-btn delete-btn" onclick="deleteEnrolled(${reg.id})">Delete</button></td>
+      </tr>`;
+  });
+}
+
+function deleteEnrolled(id){
+  openDeleteModal(() => {
+    fetch(`/admin/courses/enrolled/${id}`,{method:'DELETE'}).then(r=>r.text()).then(msg=>{
+      showSuccess("Enrolled student deleted successfully!");
+      fetchEnrolledStudents();
+    });
+  },"Are you sure you want to delete this enrolled student?");
+}
+
+function showSuccess(msg){
+  const b=document.getElementById("successMessage");
+  b.textContent=msg; b.style.display="block";
+  setTimeout(()=>{b.style.display="none";},3000);
+}
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='studentSearch'){
+    const q=e.target.value.toLowerCase();
+    const f=enrolledData.filter(s=>
+      s.name.toLowerCase().includes(q) ||
+      s.email.toLowerCase().includes(q) ||
+      (s.phone||'').toLowerCase().includes(q) ||
+      s.courseName.toLowerCase().includes(q)
+    );
+    renderStudentTable(f);
+  }
+});
+</script>
 </body>
 </html>

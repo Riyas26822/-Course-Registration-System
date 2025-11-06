@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Course</title>
+<link rel="stylesheet" th:href="@{/style.css}" />
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 600px;
+  margin: 60px auto;
+  background: #fff;
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #333;
+}
+
+label {
+  font-weight: bold;
+  margin-top: 12px;
+  display: block;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+button {
+  width: 48%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.save-btn {
+  background: #28a745;
+  color: white;
+}
+
+.cancel-btn {
+  background: #dc3545;
+  color: white;
+  float: right;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Edit Course</h2>
+  <form id="editCourseForm" enctype="multipart/form-data">
+    <!-- hidden courseId field -->
+    <input type="hidden" id="courseId" name="courseId" />
+
+    <label>Course Name</label>
+    <input type="text" id="courseName" name="courseName" required />
+
+    <label>Description</label>
+    <textarea id="description" name="description" rows="3" required></textarea>
+
+    <label>Trainer</label>
+    <input type="text" id="trainer" name="trainer" required />
+
+    <label>Duration (weeks)</label>
+    <input type="number" id="durationInWeeks" name="durationInWeeks" required />
+
+    <label>Price (₹)</label>
+    <input type="number" id="price" name="price" required />
+
+    <label>Course Image</label>
+    <input type="file" id="imageFile" name="imageFile" accept="image/*" />
+    <img id="previewImage" src="" alt="Current Image" style="max-width:150px; display:block; margin-top:10px;" />
+
+    <div>
+      <button type="submit" class="save-btn">Save Changes</button>
+      <button type="button" class="cancel-btn" id="cancelBtn">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const courseId = params.get("id");
+  document.getElementById("courseId").value = courseId;
+
+  // Load existing course details ✅ FIXED URL
+  fetch(`/admin/courses/${courseId}`)
+    .then(res => res.json())
+    .then(course => {
+      document.getElementById("courseName").value = course.courseName;
+      document.getElementById("description").value = course.description || "";
+      document.getElementById("trainer").value = course.trainer;
+      document.getElementById("durationInWeeks").value = course.durationInWeeks;
+      document.getElementById("price").value = course.price || 0;
+      if (course.imageUrl) {
+        document.getElementById("previewImage").src = course.imageUrl;
+      }
+    });
+
+  // Save changes
+  document.getElementById("editCourseForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch(`/courses/update/${courseId}`, {
+      method: "POST",
+      body: formData
+    })
+      .then(res => res.text())
+      .then(msg => {
+        window.location.href = "/admin-dashboard?success=" + encodeURIComponent(msg);
+      })
+      .catch(err => {
+        console.error(err);
+        alert("❌ Failed to update course.");
+      });
+  });
+
+  // Cancel → go back
+  document.getElementById("cancelBtn").addEventListener("click", function () {
+    window.location.href = "/admin-dashboard";
+  });
+</script>
+
+</body>
+</html>

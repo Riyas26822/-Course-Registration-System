@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Student Profile</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 40px;
+}
+.profile-container {
+  max-width: 600px;
+  margin: auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  position: relative;
+}
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background: #1e3a8a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.profile-photo {
+  display: block;
+  margin: 0 auto 15px auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #1e3a8a;
+}
+.message {
+  text-align: center;
+  color: green;
+}
+/* Back button */
+.back-btn {
+  display: inline-block;
+  margin-bottom: 25px;
+  padding: 8px 16px;
+  background: #1e3a8a;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: background 0.3s;
+}
+.back-btn:hover {
+  background: #162c6d;
+}
+</style>
+</head>
+<body>
+<div class="profile-container">
+
+  <!-- Back button -->
+  <a href="/student-dashboard" class="back-btn"><i class="fa fa-arrow-left"></i> Back to Dashboard</a>
+
+  <h2>My Profile</h2>
+
+  <p th:if="${message}" class="message" th:text="${message}"></p>
+
+  <img id="profilePreview" th:if="${student.profilePhoto}" th:src="@{${student.profilePhoto}}" class="profile-photo" alt="Profile Photo" />
+  <img id="profilePreview" th:if="${student.profilePhoto == null}" src="/default-profile.png" class="profile-photo" alt="Profile Photo" />
+
+  <form method="post" enctype="multipart/form-data" th:action="@{/student/updateProfile}">
+    
+    <!-- Name and email are readonly -->
+    <label>Full Name</label>
+    <input type="text" th:value="${student.name}" readonly>
+
+    <label>Email</label>
+    <input type="email" th:value="${student.email}" readonly>
+
+    <label>Phone Number</label>
+    <input type="text" name="phone" th:value="${student.phone}">
+
+    <label>Date of Birth</label>
+    <input type="date" name="dob" th:value="${student.dob}">
+
+    <label>Degree</label>
+    <input type="text" name="degree" th:value="${student.degree}">
+
+    <label>Passed Out Year</label>
+    <input type="text" name="passedOutYear" th:value="${student.passedOutYear}">
+
+    <label>Upload Photo</label>
+    <input type="file" name="profilePhoto" accept="image/*" id="profilePhotoInput">
+
+    <button type="submit">Update Profile</button>
+  </form>
+</div>
+
+<script>
+const profileInput = document.getElementById('profilePhotoInput');
+const profilePreview = document.getElementById('profilePreview');
+
+profileInput.addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            profilePreview.src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 package com.project.Course.Registration.System.model;
 
+import java.time.LocalDate;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,23 +11,29 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Entity
 @Data
+@AllArgsConstructor
 @NoArgsConstructor
-@AllArgsConstructor   
+@Entity
 public class CourseRegistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     private String name;
+    private String dob;
+    private String email;
     private String emailId;
+    private String degree;
+    private String passedOutYear;
+    private String password;
     private String courseName;
+    private String phone;
+    private LocalDate enrolledDate;
+    private LocalDate expiryDate;
+    
+    @Column(name = "status")
+    private String status;
 
-    public CourseRegistory(String name, String emailId, String courseName) {
-        this.name = name;
-        this.emailId = emailId;
-        this.courseName = courseName;
-    }
 }

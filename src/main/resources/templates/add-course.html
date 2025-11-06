@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Add Course - Admin Panel</title>
+<link rel="stylesheet" href="/style.css">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  padding: 40px;
+  background: #f5f5f5;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+input, textarea, button {
+  margin: 10px 0;
+  padding: 10px;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #28a745;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover {
+  background: #218838;
+}
+.success {
+  color: green;
+  margin-top: 10px;
+  font-weight: bold;
+}
+.error {
+  color: red;
+  margin-top: 10px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>Add New Course</h2>
+
+    <!-- ✅ form posts directly to controller -->
+    <form enctype="multipart/form-data" method="post" action="/courses/add">
+      <input type="text" name="courseName" placeholder="Course Name" required />
+      <input type="text" name="trainer" placeholder="Trainer Name" required />
+      <input type="number" name="durationInWeeks" placeholder="Duration in Weeks" required />
+      <input type="number" name="price" placeholder="Price" required />
+      <input type="file" name="imageFile" accept="image/*" required />
+      <textarea name="description" placeholder="Course Description" required></textarea>
+      <button type="submit">Add Course</button>
+    </form>
+
+    <!-- ✅ success/error messages from controller -->
+    <p th:if="${successMsg}" th:text="${successMsg}" class="success"></p>
+    <p th:if="${errorMsg}" th:text="${errorMsg}" class="error"></p>
+
+    <p><a href="/admin-dashboard">⬅ Back to Dashboard</a></p>
+  </div>
+</body>
+</html>

@@ -6,4 +6,5 @@ import com.project.Course.Registration.System.model.Course;
 
 public interface CourseRepo extends JpaRepository<Course, Long>{
 
+	 Course findByCourseName(String courseName);
 }

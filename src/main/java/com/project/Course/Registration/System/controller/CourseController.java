@@ -1,17 +1,20 @@
 package com.project.Course.Registration.System.controller;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import com.project.Course.Registration.System.model.Course;
 import com.project.Course.Registration.System.model.CourseRegistory;
+import com.project.Course.Registration.System.model.Student;
 import com.project.Course.Registration.System.service.CourseService;
 import com.project.Course.Registration.System.service.EmailService;
+import com.project.Course.Registration.System.service.StudentService;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/courses") 
+@RequestMapping("/courses")
 public class CourseController {
 
     @Autowired
@@ -20,41 +23,61 @@ public class CourseController {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private StudentService studentService;
+
+    private final String adminEmail = "riyasahamedmechb70@gmail.com";
+
     @GetMapping
     public List<Course> availableCourses() {
         return courseService.availableCourses();
     }
 
-    @GetMapping("/enrolled")
-    public List<CourseRegistory> enrolledStudents() {
-        return courseService.enrolledCourses();
-    }
-    
     @GetMapping("/student/{emailId}/enrolled")
     public List<CourseRegistory> getStudentEnrolledCourses(@PathVariable String emailId) {
         return courseService.getEnrolledCoursesByStudent(emailId);
     }
 
+    @GetMapping("/student/{emailId}/available")
+    public List<Course> getAvailableCoursesForStudent(@PathVariable String emailId) {
+        return courseService.getAvailableCoursesForStudent(emailId);
+    }
+
+    @GetMapping("/student/{emailId}/past")
+    public List<CourseRegistory> getStudentPastCourses(@PathVariable String emailId) {
+        return courseService.getPastCoursesByStudent(emailId);
+    }
+
     @PostMapping("/register")
     public String enrolledCourse(@RequestBody CourseRegistory courseRegistory) {
-        courseService.enrollcourse(courseRegistory);
+        if (courseRegistory.getEmail() == null && courseRegistory.getEmailId() != null)
+            courseRegistory.setEmail(courseRegistory.getEmailId());
+        if (courseRegistory.getEmailId() == null && courseRegistory.getEmail() != null)
+            courseRegistory.setEmailId(courseRegistory.getEmail());
+
+        courseRegistory.setEnrolledDate(java.time.LocalDate.now());
+        courseRegistory.setStatus("ENROLLED");
+        courseService.enrollCourse(courseRegistory);
 
         try {
+            Student student = studentService.getStudentByEmail(courseRegistory.getEmail());
+            String studentName = (student != null && student.getName() != null) ? student.getName() : "Student";
+            String studentPhone = (student != null && student.getPhone() != null) ? student.getPhone() : "N/A";
+
             emailService.sendMail(
-                courseRegistory.getEmailId(),
+                courseRegistory.getEmail(),
                 "Course Enrollment Confirmation",
-                "Hello " + courseRegistory.getName() +
-                ",\n\nYou have successfully enrolled in the course: " + courseRegistory.getCourseName() +
-                ".\n\nThank you for registering!"
+                "Hello " + studentName +
+                ",\n\nYou have successfully enrolled in the course: " + courseRegistory.getCourseName()
             );
 
             emailService.sendMail(
-                "riyasahamedmechb70@gmail.com",
+                adminEmail,
                 "New Course Enrollment",
-                "Student " + courseRegistory.getName() + 
-                " (" + courseRegistory.getEmailId() + ")" +
-                " has enrolled in: " + courseRegistory.getCourseName()
+                "Student " + studentName + " (" + courseRegistory.getEmail() + ", " + studentPhone + 
+                ") has enrolled in: " + courseRegistory.getCourseName()
             );
+
         } catch (Exception e) {
             return "Enrollment successful, but failed to send emails: " + e.getMessage();
         }
@@ -63,31 +86,49 @@ public class CourseController {
                ", enrollment successful for " + courseRegistory.getCourseName();
     }
 
-    @PostMapping("/add")
-    public String addCourse(@RequestBody Course course) {
-        courseService.addCourse(course);
-        return "Course added: " + course.getCourseName();
+    @PostMapping("/unregister")
+    public String cancelEnrollment(@RequestBody CourseRegistory reg) {
+        try {
+            Student student = studentService.getStudentByEmail(reg.getEmailId());
+            String studentName = (student != null && student.getName() != null) ? student.getName() : "Student";
+            String studentEmail = (student != null && student.getEmail() != null) ? student.getEmail() : reg.getEmailId();
+            String studentPhone = (student != null && student.getPhone() != null) ? student.getPhone() : "N/A";
+
+            courseService.cancelEnrollment(reg.getEmailId(), reg.getCourseName());
+
+            emailService.sendMail(
+                studentEmail,
+                "Course Cancellation Confirmation",
+                "Hello " + studentName + ",\n\nYou have successfully cancelled your enrollment for the course: "
+                + reg.getCourseName() + ".\n\nRegards,\nCourse Registration Team"
+            );
+
+            emailService.sendMail(
+                adminEmail,
+                "Student Cancelled Course",
+                "Student " + studentName + " (" + studentEmail + ", " + studentPhone + 
+                ") has cancelled the course: " + reg.getCourseName()
+            );
+
+            return "✅ Cancelled successfully and emails sent!";
+        } catch (Exception e) {
+            return "❌ Failed to cancel: " + e.getMessage();
+        }
     }
 
-    @PutMapping("/update/{id}")
-    public String updateCourse(@PathVariable Long id, @RequestBody Course updatedCourse) {
-        courseService.updateCourse(id, updatedCourse);
-        return "Course updated successfully!";
+    @GetMapping("/enrolled")
+    public List<CourseRegistory> getAllEnrollments() {
+        return courseService.getAllActiveEnrollments();
     }
 
-    @DeleteMapping("/delete/{id}")
-    public String deleteCourse(@PathVariable Long id) {
-        courseService.deleteCourse(id);
-        return "Course deleted successfully!";
+    @GetMapping("/student/courses/{id}")
+    public Course getCourseById(@PathVariable Long id) {
+        return courseService.getCourseById(id);
     }
     
-    @DeleteMapping("/enrolled/{id}")
-    public String deleteEnrolledStudent(@PathVariable Integer id) {
-        try {
-            courseService.deleteEnrolledStudent(id);
-            return "Enrolled student deleted successfully!";
-        } catch (Exception e) {
-            return "Error deleting student: " + e.getMessage();
-        }
+    @GetMapping("/check-expired")
+    public String checkExpired() {
+        courseService.updateExpiredEnrollmentsDaily();
+        return "✅ Expired courses updated at " + java.time.LocalDateTime.now();
     }
 }

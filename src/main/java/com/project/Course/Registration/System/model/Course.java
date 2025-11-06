@@ -20,4 +20,8 @@ public class Course {
 	private String courseName;
 	private String trainer;
 	private int durationInWeeks;
+	
+	 private String description;
+	 private double price;         
+	 private String imageUrl;  
 }
