@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Student Signup</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.container {
+  max-width: 450px;
+  margin: 80px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+.container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.container input {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  box-sizing: border-box;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background: #1e3a8a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.message { color: green; text-align: center; }
+.error { color: red; text-align: center; }
+/* eye icon */
+.password-container {
+  position: relative;
+}
+.password-container input {
+  padding-right: 40px;
+}
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #555;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Student Signup</h2>
+
+  <div th:if="${message}" class="message">[[${message}]]</div>
+  <div th:if="${error}" class="error">[[${error}]]</div>
+
+  <form method="post" th:action="@{/student/signup}">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+
+    <div class="password-container">
+      <input type="password" id="signupPassword" name="password" placeholder="Password" required>
+      <i class="fa-solid fa-eye toggle-password" id="eyeIconSignup" onclick="togglePassword('signupPassword','eyeIconSignup')"></i>
+    </div>
+
+    <input type="date" name="dob" placeholder="Date of Birth">
+    <input type="text" name="degree" placeholder="Degree">
+    <input type="text" name="passedOutYear" placeholder="Passed Out Year">
+    <!-- ✅ New phone field -->
+    <input type="text" name="phone" placeholder="Phone Number" required pattern="[0-9]{10}" title="Enter 10 digit phone number">
+    
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <p style="text-align:center; margin-top:10px;">
+    Already have an account? <a href="/student">Login</a>
+  </p>
+</div>
+
+<script>
+function togglePassword(inputId, iconId) {
+	const input = document.getElementById(inputId);
+	const icon = document.getElementById(iconId);
+	if (input.type === "password") {
+		input.type = "text";
+		icon.classList.remove("fa-eye");
+		icon.classList.add("fa-eye-slash");
+	} else {
+		input.type = "password";
+		icon.classList.remove("fa-eye-slash");
+		icon.classList.add("fa-eye");
+	}
+}
+</script>
+</body>
+</html>

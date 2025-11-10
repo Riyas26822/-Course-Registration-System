@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Login</title>
+
+<link rel="stylesheet" th:href="@{/style.css}" />
+
+<style>
+.login-container {
+    text-align: center;
+    background-color: #ffffff;
+    padding: 50px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    width: 100%;
+    margin: 50px auto;
+}
+.login-container h2 { font-size: 2.5rem; color: #002b5c; margin-bottom: 10px; }
+.login-container input[type="text"], 
+.login-container input[type="password"] {
+    width: 100%; padding: 12px; margin-bottom: 20px;
+    border: 1px solid #ddd; border-radius: 6px; font-size: 16px;
+}
+.login-container button {
+    width: 100%; padding: 12px;
+    background-color: #2c3e50; color: #fff;
+    border: none; border-radius: 6px; font-size: 16px;
+    cursor: pointer; transition: background-color 0.3s ease;
+}
+.login-container button:hover { background-color: #1a242f; }
+.back-link { display: block; text-align: center; margin-top: 20px; color: #3498db; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+/* Eye icon styling */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 40px;
+  box-sizing: border-box;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 35%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  color: #555;
+}
+</style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Admin Login</h2>
+
+        <form th:action="@{/adminLogin}" method="post">
+            <input type="text" name="username" placeholder="Enter username" required><br>
+            
+            <div class="password-wrapper">
+  <input type="password" id="password" name="password" placeholder="Enter password" required>
+  <i class="fa-solid fa-eye toggle-password" onclick="togglePassword()" id="eyeIcon"></i>
+</div>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p style="color: red;" th:if="${param.error}" th:text="'Invalid credentials'"></p>
+        <p style="color: green;" th:if="${param.logout}" th:text="'You have been logged out successfully.'"></p>
+        <p style="color: red;" th:if="${param.expired}" th:text="'Session expired. Please login again.'"></p>
+
+        <a th:href="@{/}" class="back-link">← Back to Home</a>
+    </div>
+
+<script>
+function togglePassword() {
+	  const passwordInput = document.getElementById("password");
+	  const eyeIcon = document.getElementById("eyeIcon");
+	  
+	  if (passwordInput.type === "password") {
+	    passwordInput.type = "text";
+	    eyeIcon.classList.remove("fa-eye");
+	    eyeIcon.classList.add("fa-eye-slash");
+	  } else {
+	    passwordInput.type = "password";
+	    eyeIcon.classList.remove("fa-eye-slash");
+	    eyeIcon.classList.add("fa-eye"); 
+	  }
+	}
+</script>
+</body>
+</html>
